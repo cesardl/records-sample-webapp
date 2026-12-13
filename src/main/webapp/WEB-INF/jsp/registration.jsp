@@ -15,6 +15,15 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css"
           integrity="sha256-siyOpF/pBWUPgIcQi17TLBkjvNgNQArcmwJB8YvkAgg=" crossorigin="anonymous"/>
+    <style>
+        /* Visual truncation only: the cell keeps the full title, which the edit form reads */
+        .record-title {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
 
     <script type="text/javascript" src='<c:url value="/resources/registration.js"/>'></script>
     <script type="text/javascript">
@@ -121,7 +130,7 @@
                 </tr>
                 <c:forEach items="${records}" var="record">
                     <tr id="${record.id}" onclick="setUpdateForm('${record.id}');">
-                        <td><c:out value="${record.title}"/></td>
+                        <td class="record-title" title="<c:out value="${record.title}"/>"><c:out value="${record.title}"/></td>
                         <td id="record-releaseDate-${record.id}"><fmt:formatDate pattern="dd/MM/yyyy" value="${record.releaseDate}"/></td>
                         <td><c:out value="${record.artistId}"/></td>
                         <td><c:out value="${record.labelId}"/></td>
