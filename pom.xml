@@ -5,7 +5,7 @@
     <groupId>org.kodejava.example.mybatis</groupId>
     <artifactId>records</artifactId>
     <packaging>war</packaging>
-    <version>1.0</version>
+    <version>2.0</version>
 
     <name>Records Sample Webapp</name>
     <url>https://github.com/cesardl/records-sample-webapp</url>
