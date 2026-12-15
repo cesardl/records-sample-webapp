@@ -8,7 +8,7 @@ Records Sample Webapp — a small Spring MVC + MyBatis CRUD example (forked from
 
 ## Commands
 
-- Build / run tests: `mvn test` (also runs during `mvn package`)
+- Build / run tests: `mvn test` (also runs during `mvn package`). Requires Maven 3.9+ and JDK 21 (checked by maven-enforcer-plugin)
 - Package WAR: `mvn package` → produces `target/records.war`
 - Run a single test: `mvn test -Dtest=RecordMapperTest`
 - Docker build: `docker build -t cesardlentelgy/records-sample-webapp:latest .`
