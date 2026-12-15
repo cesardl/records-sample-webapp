@@ -1,4 +1,4 @@
-FROM tomcat:11.0.14-jre21
+FROM tomcat:11.0.30-jre21
 
 # webapps.dist ships Tomcat's default manager/docs/examples apps; the image's
 # own webapps/ dir already excludes them, this just drops the unused copy.

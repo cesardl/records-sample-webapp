@@ -6,7 +6,8 @@
         </Console>
     </Appenders>
     <Loggers>
-        <Logger name="com.mchange.v2.c3p0" level="info"/>
+        <!-- c3p0 and its mchange-commons helpers; DEBUG logs optional-config probes with stack traces -->
+        <Logger name="com.mchange" level="info"/>
 
         <Root level="debug">
             <AppenderRef ref="Console"/>

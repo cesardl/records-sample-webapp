@@ -7,7 +7,7 @@
 <%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-    <title>Hello World with Spring 6 MVC</title>
+    <title>Hello World with Spring 7 MVC</title>
     <meta http-equiv="Content-Type" content="text/html; charset=windows-1251"/>
     <link rel="stylesheet"
           href="https://stackpath.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"
