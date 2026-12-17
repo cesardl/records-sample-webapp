@@ -17,11 +17,20 @@ Stack: Spring Framework 7.1 (plain, **no Spring Boot** — the enforcer bans `or
 - Docker build (image tag = Maven project version): `docker build -t cesardlentelgy/records-sample-webapp:2.0 -t cesardlentelgy/records-sample-webapp:latest .`
 - Docker run: `docker run --name records-sample-webapp --network cesardl-bridge-network -p 8282:8080 -d cesardlentelgy/records-sample-webapp:2.0` → http://localhost:8282/records/
 
-When bumping the version, keep `pom.xml` `<version>`, `sonar-project.properties` `sonar.projectVersion` and the Docker tag in the docs aligned.
+- SonarQube analysis: `mvn sonar:sonar` after `verify` (needs `SONAR_TOKEN`; local server: add `-Dsonar.host.url=http://localhost:9000 -Dsonar.token=...`)
+
+When bumping the version, change `pom.xml` `<version>` and the Docker tag in the docs together (Sonar takes its version from the pom).
+
+### CI and code analysis
+
+- `.github/workflows/build.yml` (push to `master`, pull requests, manual): job **build** runs a `mysql:8.0.46` service published on **3312** (the port the test config uses), seeds it with the `travis` user and `record.sql`, then `mvn -B -ntp clean verify` and `mvn -B -ntp sonar:sonar`. The Sonar step runs only when the `SONAR_TOKEN` secret is set (`if: env.SONAR_TOKEN != ''`, token at job level), so fork and Dependabot PRs still build and test. Job **dependency-graph** (pushes only) submits the Maven dependency tree for Dependabot.
+- Analysis uses the SonarScanner for Maven (`sonar-maven-plugin`, pinned in `<pluginManagement>`), not the standalone CLI. Settings are in `pom.xml` `<properties>`: SonarQube Cloud, organization `cesardl-github`, project key `org.kodejava.example.mybatis.records`, plus `sonar.exclusions` for JSP/HTML/CSS. There is no `sonar-project.properties` (the Maven scanner ignores it).
+- Coverage comes from the JaCoCo plugin (`prepare-agent` + `report` during `verify`) at the default `target/site/jacoco/jacoco.xml`.
+- Actions are pinned to commit SHAs (tag in a comment). Keep the CI MySQL image on the same version as the local `mysql-v8` container (currently 8.0.46). Automatic Analysis must stay off in SonarQube Cloud, or CI analysis is rejected.
 
 ### Test prerequisites
 
-`RecordMapperTest` is an integration test with **no mocking** — it opens a real MyBatis `SqlSession` against a live MySQL database and performs actual insert/delete operations against the `record` table. Before running tests, a MySQL instance must be reachable at `jdbc:mysql://localhost:3310/records` with user `travis` / empty password (see `src/test/resources/org/kodejava/example/mybatis/Configuration.xml`). `RegistrationValidatorTest` is a plain unit test. Create the schema with:
+`RecordMapperTest` is an integration test with **no mocking** — it opens a real MyBatis `SqlSession` against a live MySQL database and performs actual insert/delete operations against the `record` table, and expects the seeded record with id 231. Before running tests, MySQL 8 must be reachable at `jdbc:mysql://localhost:3312/records` (the `mysql-v8` container's published port; CI publishes its service on the same port) with user `travis` / empty password (see `src/test/resources/org/kodejava/example/mybatis/Configuration.xml`). `RegistrationValidatorTest` is a plain unit test. Create the schema with:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS records CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

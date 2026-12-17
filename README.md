@@ -27,7 +27,28 @@ The runtime connection is in `src/main/webapp/WEB-INF/jdbc.properties`. By defau
 mvn clean verify
 ```
 
-`RecordMapperTest` is an integration test against a live MySQL at `localhost:3310/records` (see `src/test/resources/org/kodejava/example/mybatis/Configuration.xml`).
+`RecordMapperTest` is an integration test against a live MySQL 8 at `localhost:3312/records` (the `mysql-v8` container's published port; see `src/test/resources/org/kodejava/example/mybatis/Configuration.xml`), seeded with `src/test/resources/data/record.sql`.
+
+## CI and code analysis
+
+GitHub Actions (`.github/workflows/build.yml`) runs on every push to `master`, on pull requests and on demand:
+
+- **build**: starts a MySQL 8.0.46 service on port 3312, seeds it (database, `travis` user, `record.sql`), runs `mvn clean verify` (enforcer rules, tests, JaCoCo coverage) and then `mvn sonar:sonar`, which sends the analysis and coverage to [SonarQube Cloud](https://sonarcloud.io/project/overview?id=org.kodejava.example.mybatis.records). The analysis step is skipped when the `SONAR_TOKEN` secret is not available (fork and Dependabot pull requests), so those still build and test.
+- **dependency-graph** (pushes only): submits the full Maven dependency tree so Dependabot also covers transitive dependencies.
+
+Sonar settings (`sonar.host.url`, `sonar.organization`, `sonar.projectKey`, exclusions) live in the `pom.xml` `<properties>`; the SonarScanner for Maven derives name, version, sources, test reports and the JaCoCo XML report on its own.
+
+Run an analysis from your machine (after `mvn clean verify`, with a token in the `SONAR_TOKEN` environment variable):
+
+```
+mvn sonar:sonar
+```
+
+Against a local SonarQube server instead:
+
+```
+mvn sonar:sonar -Dsonar.host.url=http://localhost:9000 -Dsonar.token=<your-local-token>
+```
 
 ## Dockeryzing
 

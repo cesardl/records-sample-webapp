@@ -22,6 +22,13 @@
         <log4j.version>2.26.1</log4j.version>
 
         <jakarta.servlet-api.version>6.1.0</jakarta.servlet-api.version>
+
+        <!-- SonarQube Cloud (mvn sonar:sonar). For a local SonarQube server override with
+             -Dsonar.host.url=http://localhost:9000 -Dsonar.token=... -->
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.organization>cesardl-github</sonar.organization>
+        <sonar.projectKey>org.kodejava.example.mybatis.records</sonar.projectKey>
+        <sonar.exclusions>src/main/webapp/**/*.html,src/main/webapp/**/*.jsp,src/main/webapp/**/*.css</sonar.exclusions>
     </properties>
 
     <dependencyManagement>
@@ -163,6 +170,12 @@
                 <plugin>
                     <artifactId>maven-deploy-plugin</artifactId>
                     <version>3.2.0</version>
+                </plugin>
+                <!-- Pins the version that `mvn sonar:sonar` resolves to -->
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>5.9.0.7382</version>
                 </plugin>
             </plugins>
         </pluginManagement>
