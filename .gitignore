@@ -5,6 +5,7 @@ target/
 *.iml
 .smarttomcat/
 .scannerwork/
+.sonar/
 
 # Eclipse
 .settings/
