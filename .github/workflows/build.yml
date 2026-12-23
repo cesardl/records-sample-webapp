@@ -17,14 +17,14 @@ jobs:
       # Job level so the Sonar step's `if` can see it; empty on fork and Dependabot PRs
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     services:
-      # Same MySQL version as the local mysql-v8 container, published on the port
+      # Same MySQL version as the local mysql-v9 container, published on the port
       # RecordMapperTest uses (src/test/resources/.../Configuration.xml)
       mysql:
-        image: mysql:8.0.46
+        image: mysql:9.7.4.1
         env:
           MYSQL_ROOT_PASSWORD: root
         ports:
-          - 3312:3306
+          - 3314:3306
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
           --health-interval=5s
@@ -37,8 +37,8 @@ jobs:
 
       - name: Seed test database
         run: |
-          mysql -h 127.0.0.1 -P 3312 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS records CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER IF NOT EXISTS 'travis'@'%' IDENTIFIED BY ''; GRANT ALL PRIVILEGES ON records.* TO 'travis'@'%';"
-          mysql -h 127.0.0.1 -P 3312 -uroot -proot records < src/test/resources/data/record.sql
+          mysql -h 127.0.0.1 -P 3314 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS records CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER IF NOT EXISTS 'travis'@'%' IDENTIFIED BY ''; GRANT ALL PRIVILEGES ON records.* TO 'travis'@'%';"
+          mysql -h 127.0.0.1 -P 3314 -uroot -proot records < src/test/resources/data/record.sql
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:

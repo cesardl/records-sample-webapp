@@ -8,7 +8,7 @@ It is a small CRUD webapp for music records (title, release date, artist, label)
 
 - JDK 21
 - Maven 3.9+ (the build enforces both)
-- MySQL 8 (the app) and a reachable MySQL for the tests (see below)
+- MySQL 9 (the app) and a reachable MySQL for the tests (see below)
 - Docker, for the standalone deployment
 
 ## For database
@@ -19,7 +19,7 @@ CREATE DATABASE IF NOT EXISTS records CHARACTER SET utf8mb4 COLLATE utf8mb4_unic
 
 Sample schema and data: `src/test/resources/data/record.sql`. The app connects as user `travis` with an empty password.
 
-The runtime connection is in `src/main/webapp/WEB-INF/jdbc.properties`. By default it points at the `mysql-v8` container over the Docker network (`mysql-v8:3306`); for a local Tomcat outside Docker, switch to the commented `localhost:3312` URL.
+The runtime connection is in `src/main/webapp/WEB-INF/jdbc.properties`. By default it points at the `mysql-v9` container's published port (`localhost:3314`), for a local Tomcat outside Docker. Before building the Docker image, switch to the commented `mysql-v8:3306` URL, which goes over the Docker network.
 
 ## Build and test
 
@@ -27,13 +27,13 @@ The runtime connection is in `src/main/webapp/WEB-INF/jdbc.properties`. By defau
 mvn clean verify
 ```
 
-`RecordMapperTest` is an integration test against a live MySQL 8 at `localhost:3312/records` (the `mysql-v8` container's published port; see `src/test/resources/org/kodejava/example/mybatis/Configuration.xml`), seeded with `src/test/resources/data/record.sql`.
+`RecordMapperTest` is an integration test against a live MySQL 9 at `localhost:3314/records` (the `mysql-v9` container's published port; see `src/test/resources/org/kodejava/example/mybatis/Configuration.xml`), seeded with `src/test/resources/data/record.sql`.
 
 ## CI and code analysis
 
 GitHub Actions (`.github/workflows/build.yml`) runs on every push to `master`, on pull requests and on demand:
 
-- **build**: starts a MySQL 8.0.46 service on port 3312, seeds it (database, `travis` user, `record.sql`), runs `mvn clean verify` (enforcer rules, tests, JaCoCo coverage) and then `mvn sonar:sonar`, which sends the analysis and coverage to [SonarQube Cloud](https://sonarcloud.io/project/overview?id=org.kodejava.example.mybatis.records). The analysis step is skipped when the `SONAR_TOKEN` secret is not available (fork and Dependabot pull requests), so those still build and test.
+- **build**: starts a MySQL 9.7.4.1 service on port 3314, seeds it (database, `travis` user, `record.sql`), runs `mvn clean verify` (enforcer rules, tests, JaCoCo coverage) and then `mvn sonar:sonar`, which sends the analysis and coverage to [SonarQube Cloud](https://sonarcloud.io/project/overview?id=org.kodejava.example.mybatis.records). The analysis step is skipped when the `SONAR_TOKEN` secret is not available (fork and Dependabot pull requests), so those still build and test.
 - **dependency-graph** (pushes only): submits the full Maven dependency tree so Dependabot also covers transitive dependencies.
 
 Sonar settings (`sonar.host.url`, `sonar.organization`, `sonar.projectKey`, exclusions) live in the `pom.xml` `<properties>`; the SonarScanner for Maven derives name, version, sources, test reports and the JaCoCo XML report on its own.

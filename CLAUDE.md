@@ -23,14 +23,14 @@ When bumping the version, change `pom.xml` `<version>` and the Docker tag in the
 
 ### CI and code analysis
 
-- `.github/workflows/build.yml` (push to `master`, pull requests, manual): job **build** runs a `mysql:8.0.46` service published on **3312** (the port the test config uses), seeds it with the `travis` user and `record.sql`, then `mvn -B -ntp clean verify` and `mvn -B -ntp sonar:sonar`. The Sonar step runs only when the `SONAR_TOKEN` secret is set (`if: env.SONAR_TOKEN != ''`, token at job level), so fork and Dependabot PRs still build and test. Job **dependency-graph** (pushes only) submits the Maven dependency tree for Dependabot.
+- `.github/workflows/build.yml` (push to `master`, pull requests, manual): job **build** runs a `mysql:9.7.4.1` service published on **3314** (the port the test config uses), seeds it with the `travis` user and `record.sql`, then `mvn -B -ntp clean verify` and `mvn -B -ntp sonar:sonar`. The Sonar step runs only when the `SONAR_TOKEN` secret is set (`if: env.SONAR_TOKEN != ''`, token at job level), so fork and Dependabot PRs still build and test. Job **dependency-graph** (pushes only) submits the Maven dependency tree for Dependabot.
 - Analysis uses the SonarScanner for Maven (`sonar-maven-plugin`, pinned in `<pluginManagement>`), not the standalone CLI. Settings are in `pom.xml` `<properties>`: SonarQube Cloud, organization `cesardl-github`, project key `org.kodejava.example.mybatis.records`, plus `sonar.exclusions` for JSP/HTML/CSS. There is no `sonar-project.properties` (the Maven scanner ignores it).
 - Coverage comes from the JaCoCo plugin (`prepare-agent` + `report` during `verify`) at the default `target/site/jacoco/jacoco.xml`.
-- Actions are pinned to commit SHAs (tag in a comment). Keep the CI MySQL image on the same version as the local `mysql-v8` container (currently 8.0.46). Automatic Analysis must stay off in SonarQube Cloud, or CI analysis is rejected.
+- Actions are pinned to commit SHAs (tag in a comment). Keep the CI MySQL image on the same version as the local `mysql-v9` container (currently 9.7.4.1). Automatic Analysis must stay off in SonarQube Cloud, or CI analysis is rejected.
 
 ### Test prerequisites
 
-`RecordMapperTest` is an integration test with **no mocking** — it opens a real MyBatis `SqlSession` against a live MySQL database and performs actual insert/delete operations against the `record` table, and expects the seeded record with id 231. Before running tests, MySQL 8 must be reachable at `jdbc:mysql://localhost:3312/records` (the `mysql-v8` container's published port; CI publishes its service on the same port) with user `travis` / empty password (see `src/test/resources/org/kodejava/example/mybatis/Configuration.xml`). `RegistrationValidatorTest` is a plain unit test. Create the schema with:
+`RecordMapperTest` is an integration test with **no mocking** — it opens a real MyBatis `SqlSession` against a live MySQL database and performs actual insert/delete operations against the `record` table, and expects the seeded record with id 231. Before running tests, MySQL 9 must be reachable at `jdbc:mysql://localhost:3314/records` (the `mysql-v9` container's published port; CI publishes its service on the same port) with user `travis` / empty password (see `src/test/resources/org/kodejava/example/mybatis/Configuration.xml`). `RegistrationValidatorTest` is a plain unit test. Create the schema with:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS records CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -38,7 +38,7 @@ CREATE DATABASE IF NOT EXISTS records CHARACTER SET utf8mb4 COLLATE utf8mb4_unic
 
 Sample schema/data: `src/test/resources/data/record.sql`.
 
-The runtime (non-test) datasource config lives separately in `src/main/webapp/WEB-INF/jdbc.properties`. It points at `mysql-v8:3306` (the MySQL 8 container on `cesardl-bridge-network`) for the Docker deployment; the commented `localhost:3312` URL is for running Tomcat locally.
+The runtime (non-test) datasource config lives separately in `src/main/webapp/WEB-INF/jdbc.properties`. It points at `localhost:3314` (the `mysql-v9` container's published port) for running Tomcat locally. For the Docker deployment, switch to the commented `mysql-v8:3306` URL before packaging (`localhost` inside the app container is the container itself); `mysql-v8` is on `cesardl-bridge-network`, `mysql-v9` is not.
 
 ## Architecture
 
