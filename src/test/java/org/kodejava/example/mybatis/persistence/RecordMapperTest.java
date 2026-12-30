@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.util.Date;
 import java.util.List;
+import java.util.Properties;
 import java.util.Random;
 
 import static org.junit.Assert.*;
@@ -28,7 +29,9 @@ public class RecordMapperTest {
         Reader reader = Resources.getResourceAsReader(resource);
 
         SqlSessionFactoryBuilder builder = new SqlSessionFactoryBuilder();
-        SqlSessionFactory factory = builder.build(reader);
+        Properties env = new Properties(); // resolves ${APP_JDBC_PASSWORD} in the configuration
+        env.putAll(System.getenv());
+        SqlSessionFactory factory = builder.build(reader, env);
 
         try (SqlSession session = factory.openSession()) {
             RecordMapper mapper = session.getMapper(RecordMapper.class);
