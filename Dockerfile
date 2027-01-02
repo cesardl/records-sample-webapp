@@ -6,6 +6,11 @@ RUN rm -rf /usr/local/tomcat/webapps.dist
 
 COPY ./target/*.war /usr/local/tomcat/webapps/records.war
 
+# Wins over app.jdbc.url in jdbc.properties. host.docker.internal is the computer
+# running Docker Desktop, where mysql-v9 is published on 3314. The password is not
+# in the image: pass APP_JDBC_PASSWORD with `docker run --env-file .env`.
+ENV APP_JDBC_URL=jdbc:mysql://host.docker.internal:3314/records?sslMode=REQUIRED&noAccessToProcedureBodies=true
+
 EXPOSE 8080
 
 CMD ["catalina.sh", "run"]
