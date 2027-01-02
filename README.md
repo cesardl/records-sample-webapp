@@ -86,4 +86,4 @@ docker build -t cesardlentelgy/records-sample-webapp:2.0 -t cesardlentelgy/recor
 docker run --name records-sample-webapp --env-file .env -p 127.0.0.1:8285:8080 -d cesardlentelgy/records-sample-webapp:2.0
 ```
 
-The app is then at http://localhost:8285/records/ on this computer, or at https://records.lab.cesardl.dev on any device in the Tailscale network. HTTPS comes from the Nginx gateway, kept outside this repository, which expects the app on port 8285.
+The app is then at http://localhost:8285/ on this computer, or at https://records.lab.cesardl.dev on any device in the Tailscale network. HTTPS comes from the Nginx gateway, kept outside this repository, which expects the app on port 8285.
