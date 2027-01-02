@@ -4,7 +4,6 @@
 <%@ taglib uri="http://www.springframework.org/tags" prefix="spring" %>
 <%@ taglib uri="http://www.springframework.org/tags/form" prefix="form" %>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>
-<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
     <title>Hello World with Spring 7 MVC</title>
@@ -40,7 +39,9 @@
             <h2>Registration Form</h2>
         </div>
         <div id="sandbox-container" class="panel-body">
-            <form:form modelAttribute="record" action="/records/app/registration/add"
+            <%-- A record with an id already exists: saving it must update it, also after a rejected edit --%>
+            <c:url var="saveUrl" value="/app/registration/${empty record.id ? 'add' : 'update'}"/>
+            <form:form modelAttribute="record" action="${saveUrl}"
                        name="recordForm" cssClass="form-horizontal">
 
                 <form:hidden path="id"/>
@@ -105,12 +106,12 @@
                         <input type="submit" class="btn btn-primary btn-sm" value="Save Changes"/>
                     </div>
                     <div class="col-md-4" style="text-align: center">
-                        <input type="reset" class="btn btn-info btn-sm" name="newRecord" value="New Record"
-                               onclick="setAddForm();"/>
+                        <a class="btn btn-info btn-sm" href="<c:url value="/app/registration"/>">New Record</a>
                     </div>
                     <div class="col-md-4" style="text-align: center">
                         <input type="submit" class="btn btn-danger btn-sm" name="deleteRecord" value="Delete Record"
-                               onclick="setDeleteForm();" disabled="disabled"/>
+                               formaction="<c:url value="/app/registration/delete"/>" formnovalidate="formnovalidate"
+                               <c:if test="${empty record.id}">disabled="disabled"</c:if>/>
                     </div>
                 </div>
             </form:form>
@@ -131,11 +132,11 @@
                 <c:forEach items="${records}" var="record">
                     <tr id="${record.id}" onclick="setUpdateForm('${record.id}');">
                         <td class="record-title" title="<c:out value="${record.title}"/>"><c:out value="${record.title}"/></td>
-                        <td id="record-releaseDate-${record.id}"><fmt:formatDate pattern="dd/MM/yyyy" value="${record.releaseDate}"/></td>
+                        <td id="record-releaseDate-${record.id}"><spring:eval expression="record.releaseDate"/></td>
                         <td><c:out value="${record.artistId}"/></td>
                         <td><c:out value="${record.labelId}"/></td>
-                        <td id="record-created-${record.id}"><fmt:formatDate pattern="dd/MM/yyyy" value="${record.created}"/></td>
-                        <td id="record-modified-${record.id}"><fmt:formatDate pattern="dd/MM/yyyy" value="${record.modified}"/></td>
+                        <td id="record-created-${record.id}"><spring:eval expression="record.created"/></td>
+                        <td id="record-modified-${record.id}"><spring:eval expression="record.modified"/></td>
                     </tr>
                 </c:forEach>
             </table>

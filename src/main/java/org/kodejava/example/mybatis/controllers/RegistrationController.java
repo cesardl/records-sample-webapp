@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -25,6 +25,9 @@ import java.util.List;
 public class RegistrationController {
 
     private static final Logger logger = LogManager.getLogger(RegistrationController.class);
+
+    // Redirect after every successful write, so a refresh does not send the form again
+    private static final String REDIRECT_TO_FORM = "redirect:/app/registration";
 
     private RegistrationValidator validator;
     private RecordMapper recordMapper;
@@ -50,38 +53,34 @@ public class RegistrationController {
     }
 
     @PostMapping(value = "/add")
-    public ModelAndView add(@ModelAttribute(value = "record") Record body, BindingResult result) {
+    public String add(@ModelAttribute(value = "record") Record body, BindingResult result, ModelMap model) {
         validator.validate(body, result);
-        ModelAndView mv = new ModelAndView("registration");
-        if (!result.hasErrors()) {
-            recordMapper.saveRecord(body);
-            mv.addObject("record", new Record());
+        if (result.hasErrors()) {
+            return showErrors(model);
         }
-        mv.addObject("records", recordMapper.getAllRecords());
-        return mv;
+        recordMapper.saveRecord(body);
+        return REDIRECT_TO_FORM;
     }
 
     @PostMapping(value = "/update")
-    public ModelAndView update(@ModelAttribute(value = "record") Record record, BindingResult result) {
-        validator.validate(record, result);
-        ModelAndView mv = new ModelAndView("registration");
-        if (!result.hasErrors()) {
-            recordMapper.updateRecord(record);
-            mv.addObject("record", new Record());
+    public String update(@ModelAttribute(value = "record") Record body, BindingResult result, ModelMap model) {
+        validator.validate(body, result);
+        if (result.hasErrors()) {
+            return showErrors(model);
         }
-        mv.addObject("records", recordMapper.getAllRecords());
-        return mv;
+        recordMapper.updateRecord(body);
+        return REDIRECT_TO_FORM;
     }
 
     @PostMapping(value = "/delete")
-    public ModelAndView delete(@ModelAttribute(value = "record") Record record, BindingResult result) {
-        validator.validate(record, result);
-        ModelAndView mv = new ModelAndView("registration");
-        if (!result.hasErrors()) {
-            recordMapper.deleteRecord(record.getId());
-            mv.addObject("record", new Record());
-        }
-        mv.addObject("records", recordMapper.getAllRecords());
-        return mv;
+    public String delete(@RequestParam("id") int id) {
+        recordMapper.deleteRecord(id);
+        return REDIRECT_TO_FORM;
+    }
+
+    /** Shows the submitted record again with its errors. */
+    private String showErrors(ModelMap model) {
+        model.addAttribute("records", recordMapper.getAllRecords());
+        return "registration";
     }
 }
