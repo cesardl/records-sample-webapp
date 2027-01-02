@@ -1,6 +1,3 @@
-let newRecordId = 0;
-let addUrl = "app/registration/add";
-let deleteUrl = "app/registration/delete";
 let updateUrl = "app/registration/update";
 
 function setUpdateForm(element) {
@@ -8,7 +5,6 @@ function setUpdateForm(element) {
     let created = $("#record-created-" + element).text();
     let modified = $("#record-modified-" + element).text();
 
-    newRecordId = document.recordForm.id.value;
     let trElement = document.getElementById(element);
 
     document.recordForm.id.value = element;
@@ -23,22 +19,4 @@ function setUpdateForm(element) {
     $('#modified-div').datepicker('update');
     document.recordForm.deleteRecord.disabled = false;
     document.recordForm.action = projectUrl + updateUrl;
-}
-
-function setAddForm() {
-    document.recordForm.id.value = 0;
-    document.recordForm.title.value = "";
-    document.recordForm.releaseDate.value = "";
-    document.recordForm.artistId.value = "";
-    document.recordForm.labelId.value = "";
-    document.recordForm.created.value = "";
-    document.recordForm.modified.value = "";
-    document.recordForm.newRecord.disabled = true;
-    document.recordForm.deleteRecord.disabled = true;
-    document.recordForm.action = projectUrl + addUrl;
-}
-
-function setDeleteForm() {
-    document.recordForm.action = projectUrl + deleteUrl;
-    return true;
 }

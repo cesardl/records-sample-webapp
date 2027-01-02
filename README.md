@@ -21,6 +21,13 @@ GRANT ALL PRIVILEGES ON records.* TO 'records'@'%';
 
 Run it as root. Sample schema and data: `src/test/resources/data/record.sql`.
 
+A `record` table created before the dates became `DATE` columns needs this once. Back it up first: it drops the time of day.
+
+```sql
+SET time_zone = 'America/Lima'; -- the zone the dates were saved in
+ALTER TABLE record MODIFY release_date DATE, MODIFY created DATE, MODIFY modified DATE;
+```
+
 The app has its own account, `records`. Choose a password (`openssl rand -hex 24`) and put the same value in `.env` (copy `.env.example`), which git ignores. The app and the tests read it from the `APP_JDBC_PASSWORD` environment variable. `REQUIRE SSL` makes the server refuse the account without encryption. The host is `'%'` rather than `'localhost'` because connections into the MySQL container arrive from Docker's network.
 
 The runtime connection is in `src/main/webapp/WEB-INF/jdbc.properties`. By default it points at the `mysql-v9` container's published port (`localhost:3314`), for a local Tomcat outside Docker. The Docker image overrides the address with the `APP_JDBC_URL` environment variable, so nothing has to change before packaging.

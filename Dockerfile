@@ -11,6 +11,9 @@ COPY ./target/*.war /usr/local/tomcat/webapps/records.war
 # in the image: pass APP_JDBC_PASSWORD with `docker run --env-file .env`.
 ENV APP_JDBC_URL=jdbc:mysql://host.docker.internal:3314/records?sslMode=REQUIRED&noAccessToProcedureBodies=true
 
+# Java takes "today" from here; the base image runs in UTC, a day ahead in the evening
+ENV TZ=America/Lima
+
 EXPOSE 8080
 
 CMD ["catalina.sh", "run"]

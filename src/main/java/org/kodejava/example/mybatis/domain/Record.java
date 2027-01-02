@@ -3,7 +3,7 @@ package org.kodejava.example.mybatis.domain;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.io.Serializable;
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * @author Cesardl
@@ -14,18 +14,18 @@ public class Record implements Serializable {
     private Integer id;
     private String title;
     @DateTimeFormat(pattern = "dd/MM/yyyy")
-    private Date releaseDate;
+    private LocalDate releaseDate;
     private Integer artistId;
     private Integer labelId;
     @DateTimeFormat(pattern = "dd/MM/yyyy")
-    private Date created;
+    private LocalDate created;
     @DateTimeFormat(pattern = "dd/MM/yyyy")
-    private Date modified;
+    private LocalDate modified;
 
     public Record() {
-        releaseDate = new Date();
-        created = new Date();
-        modified = new Date();
+        releaseDate = LocalDate.now();
+        created = LocalDate.now();
+        modified = LocalDate.now();
     }
 
     public Integer getId() {
@@ -44,11 +44,11 @@ public class Record implements Serializable {
         this.title = title;
     }
 
-    public Date getReleaseDate() {
+    public LocalDate getReleaseDate() {
         return releaseDate;
     }
 
-    public void setReleaseDate(Date releaseDate) {
+    public void setReleaseDate(LocalDate releaseDate) {
         this.releaseDate = releaseDate;
     }
 
@@ -68,19 +68,19 @@ public class Record implements Serializable {
         this.labelId = labelId;
     }
 
-    public Date getCreated() {
+    public LocalDate getCreated() {
         return created;
     }
 
-    public void setCreated(Date created) {
+    public void setCreated(LocalDate created) {
         this.created = created;
     }
 
-    public Date getModified() {
+    public LocalDate getModified() {
         return modified;
     }
 
-    public void setModified(Date modified) {
+    public void setModified(LocalDate modified) {
         this.modified = modified;
     }
 

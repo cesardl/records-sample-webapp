@@ -9,7 +9,7 @@ import org.kodejava.example.mybatis.domain.Record;
 
 import java.io.IOException;
 import java.io.Reader;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Properties;
 import java.util.Random;
@@ -44,12 +44,13 @@ public class RecordMapperTest {
             newRecord.setTitle(String.valueOf(random.nextFloat()));
             newRecord.setArtistId(random.nextInt());
             newRecord.setLabelId(random.nextInt());
-            newRecord.setReleaseDate(new Date());
+            LocalDate releaseDate = LocalDate.of(1969, 9, 26); // before 1970: a TIMESTAMP column rejects it
+            newRecord.setReleaseDate(releaseDate);
             mapper.saveRecord(newRecord);
             session.commit();
 
             int id = newRecord.getId();
-            assertNotNull(newRecord);
+            assertEquals(releaseDate, mapper.getRecord(id).getReleaseDate());
             System.out.println(newRecord);
 
             List<Record> allRecords = mapper.getAllRecords();
