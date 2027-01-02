@@ -53,22 +53,22 @@ public class RegistrationController {
     }
 
     @PostMapping(value = "/add")
-    public String add(@ModelAttribute(value = "record") Record record, BindingResult result, ModelMap model) {
-        validator.validate(record, result);
+    public String add(@ModelAttribute(value = "record") Record body, BindingResult result, ModelMap model) {
+        validator.validate(body, result);
         if (result.hasErrors()) {
             return showErrors(model);
         }
-        recordMapper.saveRecord(record);
+        recordMapper.saveRecord(body);
         return REDIRECT_TO_FORM;
     }
 
     @PostMapping(value = "/update")
-    public String update(@ModelAttribute(value = "record") Record record, BindingResult result, ModelMap model) {
-        validator.validate(record, result);
+    public String update(@ModelAttribute(value = "record") Record body, BindingResult result, ModelMap model) {
+        validator.validate(body, result);
         if (result.hasErrors()) {
             return showErrors(model);
         }
-        recordMapper.updateRecord(record);
+        recordMapper.updateRecord(body);
         return REDIRECT_TO_FORM;
     }
 

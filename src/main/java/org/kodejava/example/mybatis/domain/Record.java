@@ -4,6 +4,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 /**
  * @author Cesardl
@@ -23,9 +24,10 @@ public class Record implements Serializable {
     private LocalDate modified;
 
     public Record() {
-        releaseDate = LocalDate.now();
-        created = LocalDate.now();
-        modified = LocalDate.now();
+        LocalDate today = LocalDate.now(ZoneId.systemDefault()); // the image sets TZ=America/Lima
+        releaseDate = today;
+        created = today;
+        modified = today;
     }
 
     public Integer getId() {

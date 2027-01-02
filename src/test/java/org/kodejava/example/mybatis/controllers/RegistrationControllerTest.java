@@ -91,12 +91,12 @@ public class RegistrationControllerTest {
             return null;
         }
 
-        public void saveRecord(Record record) {
-            saved.add(record);
+        public void saveRecord(Record entity) {
+            saved.add(entity);
         }
 
-        public void updateRecord(Record record) {
-            updated.add(record);
+        public void updateRecord(Record entity) {
+            updated.add(entity);
         }
 
         public void deleteRecord(int id) {
